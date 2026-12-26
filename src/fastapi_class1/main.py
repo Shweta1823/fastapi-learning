@@ -1,33 +1,14 @@
-from fastapi import FastAPI, status
-from pydantic import BaseModel
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi_class1.db import Base, engine
+from fastapi_class1.routers import tasks_routes
 
-app = FastAPI(title="Class 1 API") ## Server
 
-@app.get("/")
-def read_root():
-    return {"status": "ok", "message": "Hello from FastAPI"}
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
 
-@app.get("/hello")
-def greet():
-    return {"status": "ok", "message": "Yo! How are you doing"}
 
-@app.get("/sum")
-def sum_numbers(a: int, b: int):
-    if not isinstance(a, int) or not isinstance(b, int):
-        return {"error": "Both a and b must be integers"}
-    return {"result": a + b}
-
-# Pydantic Model for Task Creation
-class TaskCreate(BaseModel):
-    title: str
-    done: bool = False,
-    created_at: str = None
-    meta: dict = {}
-
-@app.post("/tasks", status_code=status.HTTP_201_CREATED)
-def create_task(payload: TaskCreate):
-    ## Save Data to Database
-    return {
-        "message": "Task created",
-        "task": payload.model_dump(),
-    }
+app = FastAPI(title="Task API - Class 3", lifespan=lifespan)
+app.include_router(tasks_routes.router)

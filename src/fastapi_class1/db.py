@@ -31,8 +31,8 @@ class Base(DeclarativeBase):
 
 
 def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
+    db_connection_object = SessionLocal()
     try:
-        yield db
+        yield db_connection_object
     finally:
-        db.close()
+        db_connection_object.close()
