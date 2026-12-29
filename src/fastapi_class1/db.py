@@ -9,14 +9,12 @@ engine = create_engine(
     connect_args={"check_same_thread": False, "timeout": 30},
 )
 
-
 @event.listens_for(engine, "connect")
 def set_sqlite_pragmas(dbapi_connection, _connection_record) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON;")
     cursor.execute("PRAGMA journal_mode=WAL;")
     cursor.close()
-
 
 SessionLocal = sessionmaker(
     bind=engine,

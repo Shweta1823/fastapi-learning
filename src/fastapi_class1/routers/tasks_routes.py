@@ -5,7 +5,7 @@ from fastapi_class1.db import get_db
 from fastapi_class1.models import Task ## Database model
 from fastapi_class1.schemas import TaskCreate, TaskPatch, TaskRead ## Pydantic models
 
-router = APIRouter(prefix="/tasks", tags=["Tasks API"])
+router = APIRouter(prefix="/tasks", tags=["Tasks API"]) # -> techicious.com/api/v1/tasks
 
 @router.post("", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
 def create_task(payload: TaskCreate, db: Session = Depends(get_db)) -> Task:
@@ -18,7 +18,6 @@ def create_task(payload: TaskCreate, db: Session = Depends(get_db)) -> Task:
         raise ## -> Stops here and shows an error to the user
     db.refresh(task)
     return task
-
 
 @router.get("", response_model=list[TaskRead])
 def list_tasks( # -> GET /tasks?done=true&limit=20&offset=20
@@ -41,7 +40,6 @@ def patch_task(task_id: int, payload: TaskPatch, db: Session = Depends(get_db)) 
     db.commit()
     db.refresh(task)
     return task
-
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_task(task_id: int, db: Session = Depends(get_db)) -> Response:
